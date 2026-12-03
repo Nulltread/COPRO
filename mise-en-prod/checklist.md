@@ -120,6 +120,6 @@ envoyé via le connecteur Gmail **uniquement sur GO explicite de Sébastien**.
 
 - Période de test **prolongée d'une semaine : du 27/11 au jeudi 11/12/2026** (motif : trop peu de temps pour tester).
 - Mail de relance v4 préparé (brouillon Gmail `r-8118248360128539120`, mêmes 9 destinataires CS, PJ `formulaire-retours.html`) — **envoyé sur GO explicite de Sébastien**.
-- [ ] Envoi du mail de prolongation v4
+- [x] Mail de prolongation v4 envoyé le 03/12 (brouillon `r-8118248360128539120` → message envoyé `1a23d6bdafa8805f`, thread `1a23d51d63b4d6de`, PJ formulaire-retours.html)
 - [ ] Récolte des retours (formulaire joint → mails chez sebastien.paletti@gmail.com, ou réponses directes au mail)
 - [ ] Après le 11/12 : nettoyage des données de test (`nettoyer-demo -- --tout`) + `periode_test=0` en admin → prod réelle
