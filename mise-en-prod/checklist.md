@@ -113,3 +113,13 @@ envoyé via le connecteur Gmail **uniquement sur GO explicite de Sébastien**.
 - [x] Mails de réinitialisation envoyés aux 9 comptes CS (27/11)
 - [x] Mail de lancement v3 envoyé le 27/11 (brouillon `r1092702707680646022` → message envoyé `1a21af218f303b88`, thread `1a21adf0d6a55dca`)
 - [ ] Test de connexion d'au moins 2 comptes CS sur https://copro-pinede-gardanne.fr (à faire pendant la semaine de test)
+
+---
+
+## 10. Prolongation de la période de test (décidée le 03/12/2026)
+
+- Période de test **prolongée d'une semaine : du 27/11 au jeudi 11/12/2026** (motif : trop peu de temps pour tester).
+- Mail de relance v4 préparé (brouillon Gmail `r-8118248360128539120`, mêmes 9 destinataires CS, PJ `formulaire-retours.html`) — **envoyé sur GO explicite de Sébastien**.
+- [ ] Envoi du mail de prolongation v4
+- [ ] Récolte des retours (formulaire joint → mails chez sebastien.paletti@gmail.com, ou réponses directes au mail)
+- [ ] Après le 11/12 : nettoyage des données de test (`nettoyer-demo -- --tout`) + `periode_test=0` en admin → prod réelle
