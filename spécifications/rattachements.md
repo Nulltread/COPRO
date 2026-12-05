@@ -8,10 +8,10 @@
 - **Une seule demande par couple (unité, compte)** tant que la demande existe ; une nouvelle réclamation sur une unité déjà demandée est ignorée, même si la précédente a été refusée. Après péremption (ci-dessous), le résident peut à nouveau réclamer la même unité.
 - L'attribution est **acceptée (ou refusée) uniquement par un autre résident de cette même unité ou par un membre du conseil syndical** ; l'acceptation comme le refus notifient **le demandeur et le conseil syndical** (voir `notifications.md`).
 
-## Page des rattachements (gestion des demandes en attente)
+## Validation des demandes en attente
 
-- Un résident voit les demandes en attente **de ses propres unités** ; le gestionnaire (CS/admin) voit **toutes** les demandes en attente.
-- La page est accessible via un **lien « Rattachements » dans la barre de navigation** (desktop et menu mobile) pour le gestionnaire (CS/admin), avec un **badge du nombre de demandes en attente** ; elle reste aussi accessible via **les liens des notifications** qui y mènent et par son **URL directe**. Il n'y a pas de bouton dans le profil.
+- La validation (accepter / refuser) se fait **directement dans la notification** de demande de rattachement (boutons **Accepter / Refuser** affichés dans la notification, avec les mêmes règles : résident de l'unité concernée, membre du CS ou admin) et depuis la **page Unités** (`/admin/unites`).
+- Il n'existe **pas d'écran dédié « rattachements »** : le suivi de ses propres demandes se fait dans **Mon profil** (section « Mes rattachements »).
 
 ## Section « Mes rattachements » dans Mon profil
 

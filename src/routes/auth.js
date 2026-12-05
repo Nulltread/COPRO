@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDb } = require('../db');
 const { hashPassword, verifyPassword, createSession, destroySession } = require('../auth');
-const { notifierCS, notifierAdmin } = require('../notifications');
+const { notifierCS, notifierAdmin, notifierOccupantsUnit } = require('../notifications');
 const { envoyerMailVerification } = require('../mail');
 const { synchroniserAliasCS } = require('../mailcow');
 const { enregistrerConnexion } = require('../audit');
@@ -42,8 +42,11 @@ router.post('/inscription', (req, res) => {
   const userId = info.lastInsertRowid;
   db.prepare('INSERT INTO rattachements (unit_id, user_id, qualite, statut) VALUES (?, ?, ?, ?)')
     .run(Number(unite_id), userId, 'locataire', 'en_attente');
-  notifierCS('rattachement', `${prenom.trim()} ${nom.trim()} réclame un rattachement à cette unité.`, null, null);
-  notifierAdmin('rattachement', `${prenom.trim()} ${nom.trim()} réclame un rattachement à cette unité.`, null, null);
+  const demande = db.prepare('SELECT id FROM rattachements WHERE unit_id = ? AND user_id = ?').get(Number(unite_id), userId);
+  const donnees = demande ? { rattachement_id: demande.id } : null;
+  notifierCS('rattachement', `${prenom.trim()} ${nom.trim()} réclame un rattachement à cette unité.`, null, null, donnees);
+  notifierAdmin('rattachement', `${prenom.trim()} ${nom.trim()} réclame un rattachement à cette unité.`, null, null, donnees);
+  notifierOccupantsUnit(Number(unite_id), 'rattachement', `${prenom.trim()} ${nom.trim()} réclame un rattachement à cette unité.`, userId, donnees);
   const nouveau = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
   envoyerMailVerification(nouveau);
   res.render('inscription-ok', { user: null, nom: prenom.trim() });

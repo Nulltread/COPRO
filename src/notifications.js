@@ -77,16 +77,33 @@ function notifierCS(type, message, ticketId = null, auteurId = null, donnees = n
 
 // Admin seul (ex. nouvelle demande de rattachement : le CS est notifie via
 // notifierCS, l'admin via cet appel).
-function notifierAdmin(type, message, ticketId = null, auteurId = null) {
+function notifierAdmin(type, message, ticketId = null, auteurId = null, donnees = null) {
   const db = getDb();
   const rows = db.prepare("SELECT id FROM users WHERE role = 'admin' AND statut = 'actif'").all();
   const ids = [];
   for (const u of rows) {
     if (auteurId && u.id === auteurId) continue;
-    creerNotification(u.id, ticketId, type, message);
+    creerNotification(u.id, ticketId, type, message, donnees);
     ids.push(u.id);
   }
   notifierParEmail(ids, ticketId, message);
+}
+
+// Occupants actifs d'une unite (ex. demande de rattachement a cette unite :
+// ce sont eux, avec le CS et l'admin, qui peuvent la valider).
+function notifierOccupantsUnit(unitId, type, message, auteurId = null, donnees = null) {
+  const db = getDb();
+  const rows = db.prepare(
+    `SELECT DISTINCT u.id FROM users u JOIN unit_residents ur ON ur.user_id = u.id
+     WHERE ur.unit_id = ? AND u.statut = 'actif'`
+  ).all(unitId);
+  const ids = [];
+  for (const u of rows) {
+    if (auteurId && u.id === auteurId) continue;
+    creerNotification(u.id, null, type, message, donnees);
+    ids.push(u.id);
+  }
+  notifierParEmail(ids, null, message);
 }
 
 // Admin + membres du CS (ex. alertes de peremption des rattachements, spec 19).
@@ -104,4 +121,4 @@ function nonLues(userId) {
   return getDb().prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND lu = 0').get(userId).n;
 }
 
-module.exports = { notifierTicket, notifierUser, notifierCS, notifierAdmin, notifierAdminEtCS, creerNotification, nonLues, destinatairesTicket };
+module.exports = { notifierTicket, notifierUser, notifierCS, notifierAdmin, notifierOccupantsUnit, notifierAdminEtCS, creerNotification, nonLues, destinatairesTicket };

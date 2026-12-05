@@ -4,7 +4,7 @@
   <a class="bouton" href="/tickets/nouveau">+ Nouveau ticket</a>
 </div>
 <% if (mesUnites.length === 0) { %>
-  <p class="aide">Votre rattachement à une villa ou un garage n'est pas encore accepté : vous ne pouvez voir aucun ticket ni en déclarer pour le moment. <a href="/rattachements">Voir mes rattachements</a></p>
+  <p class="aide">Votre rattachement à une villa ou un garage n'est pas encore accepté : vous ne pouvez voir aucun ticket ni en déclarer pour le moment. <a href="/profil">Voir mes rattachements</a></p>
 <% } %>
 <%# Recherche plaintext à la volée, côté client, sans rechargement (garde le focus) : hors du formulaire %>
 <input type="search" id="recherche-tickets" class="recherche recherche-pleine" placeholder="Rechercher un ticket (titre, description)…" value="<%= filtres.q || '' %>" autocomplete="off">

@@ -2,7 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { getDb } = require('../db');
 const { requireAuth, hashPassword, destroySession } = require('../auth');
-const { notifierCS, notifierAdmin, notifierAdminEtCS } = require('../notifications');
+const { notifierCS, notifierAdmin, notifierOccupantsUnit, notifierAdminEtCS } = require('../notifications');
 const { envoyerMailVerification } = require('../mail');
 const { synchroniserAliasCS } = require('../mailcow');
 
@@ -82,8 +82,11 @@ router.post('/profil/reclamer', (req, res) => {
     db.prepare('INSERT OR IGNORE INTO rattachements (unit_id, user_id, qualite, statut) VALUES (?, ?, ?, ?)')
       .run(unitId, req.user.id, 'locataire', 'en_attente');
     const label = db.prepare('SELECT label FROM units WHERE id = ?').get(unitId).label;
-    notifierCS('rattachement', `${req.user.prenom} ${req.user.nom} réclame un rattachement à « ${label} ».`, null, req.user.id);
-    notifierAdmin('rattachement', `${req.user.prenom} ${req.user.nom} réclame un rattachement à « ${label} ».`, null, req.user.id);
+    const demande = db.prepare('SELECT id FROM rattachements WHERE unit_id = ? AND user_id = ?').get(unitId, req.user.id);
+    const donnees = demande ? { rattachement_id: demande.id } : null;
+    notifierCS('rattachement', `${req.user.prenom} ${req.user.nom} réclame un rattachement à « ${label} ».`, null, req.user.id, donnees);
+    notifierAdmin('rattachement', `${req.user.prenom} ${req.user.nom} réclame un rattachement à « ${label} ».`, null, req.user.id, donnees);
+    notifierOccupantsUnit(unitId, 'rattachement', `${req.user.prenom} ${req.user.nom} réclame un rattachement à « ${label} ».`, req.user.id, donnees);
   }
   res.redirect('/profil?message=' + encodeURIComponent('Demande de rattachement envoyée. Elle sera examinée par un résident de l\'unité ou le conseil syndical.'));
 });

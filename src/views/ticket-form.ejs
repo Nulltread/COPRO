@@ -2,7 +2,7 @@
 <h1>Nouveau ticket</h1>
 <% if (erreur) { %><p class="erreur"><%= erreur %></p><% } %>
 <% if (mesUnites.length === 0) { %>
-  <p class="aide">Votre rattachement à une villa ou un garage doit d'abord être accepté (par un résident de l'unité ou le conseil syndical) avant de pouvoir déclarer un ticket. <a href="/rattachements">Voir mes rattachements</a></p>
+  <p class="aide">Votre rattachement à une villa ou un garage doit d'abord être accepté (par un résident de l'unité ou le conseil syndical) avant de pouvoir déclarer un ticket. <a href="/profil">Voir mes rattachements</a></p>
 <% } %>
 <form method="post" action="/tickets" class="formulaire" enctype="multipart/form-data">
   <label>Titre court

@@ -30,7 +30,7 @@ const CORRESPONDANCE_PAGE_AIDE = [
   ['/documents', 'documents'],
   ['/notifications', 'notifications'],
   ['/profil', 'logement'],
-  ['/rattachements', 'logement'],
+  ['/admin/unites', 'logement'],
   ['/admin/lots', 'lots'],
   ['/admin/comptes', 'compte'],
   ['/admin/usage', 'usage'],

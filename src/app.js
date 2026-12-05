@@ -92,6 +92,7 @@ function createApp() {
   app.use('/documents', require('./routes/documents'));
   app.use('/', require('./routes/fichiers'));
   app.use('/admin/lots', require('./routes/lots'));
+  app.use('/admin/unites', require('./routes/unites'));
   app.use('/admin', require('./routes/admin'));
   app.use('/entreprises', require('./routes/entreprises'));
   app.use('/rattachements', require('./routes/rattachements'));
