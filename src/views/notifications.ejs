@@ -5,7 +5,7 @@
 <ul class="liste-simple">
   <% for (const n of notifs) { %>
     <li class="<%= n.lu ? 'lue' : 'non-lue' %>">
-      <% if (n.ticket_id) { %><a href="/tickets/<%= n.ticket_id %>"><%= n.message %></a><% } else { %><%= n.message %><% } %>
+      <% if (n.ticket_id) { %><a href="/tickets/<%= n.ticket_id %>"><%= n.message %></a><% } else if (n.type === 'rattachement' || n.type === 'peremption') { %><a href="/rattachements"><%= n.message %></a><% } else { %><%= n.message %><% } %>
       <% if (n.fichier_id) { %> — <a href="/fichiers/<%= n.fichier_id %>" target="_blank" rel="noopener">📄 voir le fichier</a><% } %>
       <span class="date"><%= n.created_at %></span>
     </li>
