@@ -11,7 +11,7 @@
 ## Page des rattachements (gestion des demandes en attente)
 
 - Un résident voit les demandes en attente **de ses propres unités** ; le gestionnaire (CS/admin) voit **toutes** les demandes en attente.
-- La page **n'apparaît plus dans la barre de navigation** et il n'y a **plus de bouton** dans le profil : elle reste accessible via **les liens des notifications** qui y mènent et par son **URL directe**.
+- La page est accessible via un **lien « Rattachements » dans la barre de navigation** (desktop et menu mobile) pour le gestionnaire (CS/admin), avec un **badge du nombre de demandes en attente** ; elle reste aussi accessible via **les liens des notifications** qui y mènent et par son **URL directe**. Il n'y a pas de bouton dans le profil.
 
 ## Section « Mes rattachements » dans Mon profil
 

@@ -2,7 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { getDb } = require('../db');
 const { requireAuth, hashPassword, destroySession } = require('../auth');
-const { notifierCS, notifierAdminEtCS } = require('../notifications');
+const { notifierCS, notifierAdmin, notifierAdminEtCS } = require('../notifications');
 const { envoyerMailVerification } = require('../mail');
 const { synchroniserAliasCS } = require('../mailcow');
 
@@ -83,6 +83,7 @@ router.post('/profil/reclamer', (req, res) => {
       .run(unitId, req.user.id, 'locataire', 'en_attente');
     const label = db.prepare('SELECT label FROM units WHERE id = ?').get(unitId).label;
     notifierCS('rattachement', `${req.user.prenom} ${req.user.nom} réclame un rattachement à « ${label} ».`, null, req.user.id);
+    notifierAdmin('rattachement', `${req.user.prenom} ${req.user.nom} réclame un rattachement à « ${label} ».`, null, req.user.id);
   }
   res.redirect('/profil?message=' + encodeURIComponent('Demande de rattachement envoyée. Elle sera examinée par un résident de l\'unité ou le conseil syndical.'));
 });

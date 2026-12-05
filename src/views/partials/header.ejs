@@ -23,6 +23,7 @@
     <a href="/documents">Documents</a>
     <% if (user.conseil_syndical === 1 || user.role === 'admin') { %>
       <a href="/tableau-de-bord">Tableau de bord</a>
+      <a href="/rattachements">Rattachements<% if (typeof rattachementsEnAttente !== 'undefined' && rattachementsEnAttente > 0) { %> <span class="badge"><%= rattachementsEnAttente %></span><% } %></a>
       <a href="/admin/comptes">Comptes</a>
       <a href="/admin/lots">Lots</a>
       <a href="/entreprises">Entreprises</a>
@@ -47,6 +48,7 @@
     <a href="/documents">Documents</a>
     <% if (user.conseil_syndical === 1 || user.role === 'admin') { %>
       <a href="/tableau-de-bord">Tableau de bord</a>
+      <a href="/rattachements">Rattachements<% if (typeof rattachementsEnAttente !== 'undefined' && rattachementsEnAttente > 0) { %> <span class="badge"><%= rattachementsEnAttente %></span><% } %></a>
       <a href="/admin/comptes">Comptes</a>
       <a href="/admin/lots">Lots</a>
       <a href="/entreprises">Entreprises</a>

@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDb } = require('../db');
 const { hashPassword, verifyPassword, createSession, destroySession } = require('../auth');
-const { notifierCS } = require('../notifications');
+const { notifierCS, notifierAdmin } = require('../notifications');
 const { envoyerMailVerification } = require('../mail');
 const { synchroniserAliasCS } = require('../mailcow');
 const { enregistrerConnexion } = require('../audit');
@@ -43,6 +43,7 @@ router.post('/inscription', (req, res) => {
   db.prepare('INSERT INTO rattachements (unit_id, user_id, qualite, statut) VALUES (?, ?, ?, ?)')
     .run(Number(unite_id), userId, 'locataire', 'en_attente');
   notifierCS('rattachement', `${prenom.trim()} ${nom.trim()} réclame un rattachement à cette unité.`, null, null);
+  notifierAdmin('rattachement', `${prenom.trim()} ${nom.trim()} réclame un rattachement à cette unité.`, null, null);
   const nouveau = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
   envoyerMailVerification(nouveau);
   res.render('inscription-ok', { user: null, nom: prenom.trim() });

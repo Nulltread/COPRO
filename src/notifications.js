@@ -75,6 +75,20 @@ function notifierCS(type, message, ticketId = null, auteurId = null, donnees = n
   notifierParEmail(ids, ticketId, message, lienOverride);
 }
 
+// Admin seul (ex. nouvelle demande de rattachement : le CS est notifie via
+// notifierCS, l'admin via cet appel).
+function notifierAdmin(type, message, ticketId = null, auteurId = null) {
+  const db = getDb();
+  const rows = db.prepare("SELECT id FROM users WHERE role = 'admin' AND statut = 'actif'").all();
+  const ids = [];
+  for (const u of rows) {
+    if (auteurId && u.id === auteurId) continue;
+    creerNotification(u.id, ticketId, type, message);
+    ids.push(u.id);
+  }
+  notifierParEmail(ids, ticketId, message);
+}
+
 // Admin + membres du CS (ex. alertes de peremption des rattachements, spec 19).
 function notifierAdminEtCS(type, message, ticketId = null) {
   const db = getDb();
@@ -90,4 +104,4 @@ function nonLues(userId) {
   return getDb().prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND lu = 0').get(userId).n;
 }
 
-module.exports = { notifierTicket, notifierUser, notifierCS, notifierAdminEtCS, creerNotification, nonLues, destinatairesTicket };
+module.exports = { notifierTicket, notifierUser, notifierCS, notifierAdmin, notifierAdminEtCS, creerNotification, nonLues, destinatairesTicket };

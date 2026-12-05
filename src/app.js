@@ -19,6 +19,9 @@ function createApp() {
     req.user = getSessionUser(req.cookies.sid);
     res.locals.user = req.user;
     res.locals.nonLues = req.user ? nonLues(req.user.id) : 0;
+    res.locals.rattachementsEnAttente = (req.user && isGestionnaire(req.user))
+      ? getDb().prepare("SELECT COUNT(*) AS n FROM rattachements WHERE statut = 'en_attente'").get().n
+      : 0;
     res.locals.cheminCourant = req.path;
     next();
   });
