@@ -44,21 +44,7 @@
     <input type="hidden" name="mode" value="locataire_unite">
     <button class="bouton-secondaire" type="submit">Forcer le rattachement locataire → unité</button>
   </form>
-  <form method="post" action="/admin/occupation/rattachement/forcer" class="formulaire" data-confirm="Forcer ce propriétaire sur ce lot ?" data-confirm-titre="Forcer un rattachement">
-    <input type="hidden" name="vue" value="lots">
-    <label>Compte propriétaire
-      <select name="user_id" required>
-        <% for (const u of residentsActifs) { %><option value="<%= u.id %>"><%= u.nom %> <%= u.prenom %><% if (u.email) { %> (<%= u.email %>)<% } %></option><% } %>
-      </select>
-    </label>
-    <label>Lot
-      <select name="lot_id" required>
-        <% for (const l of lots) { %><option value="<%= l.id %>">Lot <%= l.numero %></option><% } %>
-      </select>
-    </label>
-    <input type="hidden" name="mode" value="proprietaire_lot">
-    <button class="bouton-secondaire" type="submit">Forcer le rattachement propriétaire → lot</button>
-  </form>
+  <p class="aide">Un rattachement <strong>propriétaire → lot</strong> se fait uniquement par le <strong>rachat</strong> (onglet Lots, avec modale de confirmation).</p>
 </details>
 <input type="search" id="recherche-unites" class="recherche" placeholder="Rechercher une unité (n°, occupant, lot)…" autocomplete="off">
 <ul class="liste-simple" id="liste-unites">

@@ -290,7 +290,8 @@ router.post('/lot/:id/proprietaire/retirer', (req, res) => {
 
 // --- Forçage / suppression de rattachements (CS + admin, modale de confirmation) ---
 
-// Forcer un rattachement : locataire -> unite, ou proprietaire -> lot.
+// Forcer un rattachement locataire -> unite (CS + admin, modale de confirmation).
+// Un rattachement proprietaire -> lot se fait uniquement par le rachat.
 router.post('/rattachement/forcer', (req, res) => {
   if (!isGestionnaire(req.user)) return interdit(req, res, 'Action réservée au conseil syndical.');
   const db = getDb();
@@ -315,25 +316,8 @@ router.post('/rattachement/forcer', (req, res) => {
     notifierCS('rattachement', `Rattachement forcé : ${user.prenom} ${user.nom} → « ${unite.label} » (locataire) par ${req.user.prenom} ${req.user.nom}.`, null, req.user.id);
     return retour(req, res, 'unites', { message: `${user.prenom} ${user.nom} rattaché à « ${unite.label} » (locataire).` });
   }
-  if (mode === 'proprietaire_lot') {
-    const lotId = Number(req.body.lot_id);
-    const lot = db.prepare('SELECT * FROM lots WHERE id = ?').get(lotId);
-    if (!lot) return retour(req, res, vue, { erreur: 'Lot introuvable.' });
-    db.transaction(() => {
-      if (lot.user_id && lot.user_id !== userId) {
-        for (const lu of db.prepare("SELECT * FROM lot_units WHERE lot_id = ? AND statut = 'accepte'").all(lot.id)) {
-          db.prepare("DELETE FROM unit_residents WHERE unit_id = ? AND user_id = ? AND qualite = 'proprietaire'").run(lu.unit_id, lot.user_id);
-        }
-      }
-      db.prepare('UPDATE lots SET user_id = ? WHERE id = ?').run(userId, lot.id);
-      for (const lu of db.prepare("SELECT * FROM lot_units WHERE lot_id = ? AND statut = 'accepte'").all(lot.id)) {
-        db.prepare("INSERT OR IGNORE INTO unit_residents (unit_id, user_id, qualite) VALUES (?, ?, 'proprietaire')").run(lu.unit_id, userId);
-      }
-      logEvent(db, lot.id, 'proprietaire', req.user.id, `Propriétaire forcé : « ${user.prenom} ${user.nom} » sur le lot ${lot.numero}`);
-    })();
-    notifierUser(userId, null, 'lot', `Vous êtes maintenant propriétaire du lot ${lot.numero} (forcé par ${req.user.prenom} ${req.user.nom}).`);
-    return retour(req, res, 'lots', { message: `${user.prenom} ${user.nom} propriétaire du lot ${lot.numero}.` });
-  }
+  // Un rattachement propriétaire → lot ne se force pas ici : c'est le rachat
+  // (POST /lot/:id/rachat, onglet Lots, avec modale de confirmation).
   return retour(req, res, vue, { erreur: 'Mode inconnu.' });
 });
 
