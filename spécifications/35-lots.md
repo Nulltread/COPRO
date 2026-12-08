@@ -10,8 +10,8 @@
 
 - Un **lot est composé de zéro, une ou plusieurs unités** (villa / garage). **Une unité appartient à au plus un lot.**
 - Les **propriétaires sont toujours liés aux unités de leur lot** : ils ne se rattachent jamais directement à une unité. À l'inverse, les **locataires se rattachent directement aux unités**, par demande (voir `rattachements.md`).
-- **Ajout d'une unité à un lot** : le propriétaire la propose depuis son profil (« Mes lots », voir `profil-compte-utilisateur.md`) en choisissant une unité **libre** (n'appartenant à aucun lot) ; la proposition est **acceptée ou refusée par un membre du CS ou l'admin** (mêmes règles de notification que les rattachements). Tant qu'elle n'est pas acceptée, l'unité n'est pas liée au lot.
-- **Retrait d'une unité d'un lot** : **CS + admin** (le propriétaire ne peut que proposer un ajout), avec modale de confirmation — protection de l'historique.
+- **Ajout d'une unité à un lot** : le propriétaire la propose depuis son profil (« Mes lots », voir `profil-compte-utilisateur.md`) en choisissant une unité **libre** (n'appartenant à aucun lot) ; la proposition est **acceptée ou refusée par l'admin seul** (mêmes règles de notification que les rattachements). Tant qu'elle n'est pas acceptée, l'unité n'est pas liée au lot.
+- **Retrait d'une unité d'un lot** : **admin seul** (le propriétaire ne peut que proposer un ajout), avec modale de confirmation — protection de l'historique.
 - **Un compte ne peut être rattaché qu'une seule fois à une unité** : soit propriétaire (via un lot contenant l'unité), soit locataire (via une demande acceptée) — jamais les deux sur la même unité.
 
 ## Propriétaire d'un lot
@@ -24,12 +24,12 @@
 - La page **Occupation** (`/admin/occupation`, lien « Occupation » dans la barre de navigation avec badge du nombre de demandes de rattachement en attente) regroupe les vues **Unités** et **Lots** (onglets segmentés, pleine largeur en mobile) ; visible au **gestionnaire (CS + admin)**.
 - L'onglet Lots liste tous les lots avec : **n° de lot, désignation, type, tantièmes, compte propriétaire (cliquable → fiche compte), unités liées (et leur statut)** et les **demandes d'ajout d'unités en attente** (accepter/refuser). **Champ de recherche plaintext à la volée** (n° de lot, désignation, type, nom du propriétaire, unités).
 - **Modification des lots eux-mêmes** (tantièmes, désignation) et **création/suppression de lot** : **admin seul**, avec **modale de confirmation** ; chaque modification est **loguée avec son auteur et horodatée** (fil de suivi de la page).
-- **Rachat d'un lot** et **retrait du propriétaire** : **CS + admin**, depuis l'onglet Lots, avec modale de confirmation (voir ci-dessous).
-- **Rattachement direct d'une unité à un lot** : **CS + admin**, depuis l'onglet Lots (formulaire « Rattacher une unité à ce lot », modale de confirmation), réservé aux **unités libres** (n'appartenant à aucun lot — index partiel unique en base) ; le lien est créé en **`accepte` d'office** (pas de demande en attente) et alimente `unit_residents` en `proprietaire` pour le propriétaire du lot ; l'action est loguée dans le fil de suivi avec le vrai libellé de l'unité.
+- **Rachat d'un lot** et **retrait du propriétaire** : **admin seul**, depuis l'onglet Lots, avec modale de confirmation (voir ci-dessous).
+- **Rattachement direct d'une unité à un lot** : **admin seul**, depuis l'onglet Lots (formulaire « Rattacher une unité à ce lot », modale de confirmation), réservé aux **unités libres** (n'appartenant à aucun lot — index partiel unique en base) ; le lien est créé en **`accepte` d'office** (pas de demande en attente) et alimente `unit_residents` en `proprietaire` pour le propriétaire du lot ; l'action est loguée dans le fil de suivi avec le vrai libellé de l'unité.
 
 ## Rachat d'un lot
 
-- Le **rachat se fait sur un lot**, jamais sur un compte entier : le CS/admin crée le **nouveau compte** de l'acheteur (mêmes règles que toute création de compte par le gestionnaire — voir `comptes-et-roles.md` et `36-comptes-sans-email.md`) et rattache le lot à ce nouveau compte.
+- Le **rachat se fait sur un lot**, jamais sur un compte entier : l'**admin** crée le **nouveau compte** de l'acheteur (mêmes règles que toute création de compte par le gestionnaire — voir `comptes-et-roles.md` et `36-comptes-sans-email.md`) et rattache le lot à ce nouveau compte.
 - L'**ancien compte perd le lot** — uniquement ce lot : ses autres lots et ses rattachements locataires sont inchangés (un vendeur peut tout à fait rester locataire ailleurs).
 - L'ancien compte est **désactivé définitivement** (statut `desactive`, voir `comptes-et-roles.md` et `36-comptes-sans-email.md`) **s'il n'a plus aucun rattachement** (ni lot, ni locataire) ; sinon il **reste actif**.
 - Le rachat notifie **l'ancien et le nouveau propriétaire ainsi que le CS** (voir `notifications.md`).

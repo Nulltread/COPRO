@@ -153,7 +153,8 @@ router.post('/lot/:id/modifier', (req, res) => {
 
 // Rachat d'un lot (CS + admin).
 router.post('/lot/:id/rachat', (req, res) => {
-  if (!isGestionnaire(req.user)) return interdit(req, res, 'Le rachat est réservé au conseil syndical.');
+  if (!isGestionnaire(req.user)) return interdit(req, res, 'Action réservée au conseil syndical.');
+  if (!isAdmin(req.user)) return interdit(req, res, 'Le rachat d\'un lot est réservé à l\'administrateur.');
   const db = getDb();
   const lot = db.prepare('SELECT * FROM lots WHERE id = ?').get(Number(req.params.id));
   if (!lot) return retour(req, res, 'lots', {});
@@ -235,6 +236,7 @@ router.post('/lot/:id/supprimer', (req, res) => {
 // Validation (acceptation/refus) d'une demande d'ajout d'une unité à un lot (CS + admin).
 router.post('/lot/:id/unites/:luId/valider', (req, res) => {
   if (!isGestionnaire(req.user)) return interdit(req, res, 'Action réservée au conseil syndical.');
+  if (!isAdmin(req.user)) return interdit(req, res, 'La validation d\'ajout d\'unité est réservée à l\'administrateur.');
   const db = getDb();
   const lu = db.prepare(
     `SELECT lu.*, l.user_id AS lot_user_id, l.numero AS lot_numero, un.label AS unite_label
@@ -259,6 +261,7 @@ router.post('/lot/:id/unites/:luId/valider', (req, res) => {
 // confirmation) : lien créé en 'accepte' d'office, sans demande en attente.
 router.post('/lot/:id/unites/ajouter', (req, res) => {
   if (!isGestionnaire(req.user)) return interdit(req, res, 'Action réservée au conseil syndical.');
+  if (!isAdmin(req.user)) return interdit(req, res, 'Le rattachement d\'une unité à un lot est réservé à l\'administrateur.');
   const db = getDb();
   const lot = db.prepare('SELECT * FROM lots WHERE id = ?').get(Number(req.params.id));
   if (!lot) return retour(req, res, 'lots', {});
@@ -284,6 +287,7 @@ router.post('/lot/:id/unites/ajouter', (req, res) => {
 // Retrait d'une unité d'un lot (CS + admin), modale de confirmation.
 router.post('/lot/:id/unites/:luId/retirer', (req, res) => {
   if (!isGestionnaire(req.user)) return interdit(req, res, 'Action réservée au conseil syndical.');
+  if (!isAdmin(req.user)) return interdit(req, res, 'Le retrait d\'une unité d\'un lot est réservé à l\'administrateur.');
   const db = getDb();
   const lu = db.prepare(
     `SELECT lu.*, l.user_id AS lot_user_id, l.numero AS lot_numero, un.label AS unite_label
@@ -302,6 +306,7 @@ router.post('/lot/:id/unites/:luId/retirer', (req, res) => {
 // Retrait du propriétaire d'un lot (CS + admin), modale de confirmation.
 router.post('/lot/:id/proprietaire/retirer', (req, res) => {
   if (!isGestionnaire(req.user)) return interdit(req, res, 'Action réservée au conseil syndical.');
+  if (!isAdmin(req.user)) return interdit(req, res, 'Le retrait du propriétaire d\'un lot est réservé à l\'administrateur.');
   const db = getDb();
   const lot = db.prepare(
     `SELECT l.*, u.id AS proprio_id, u.prenom AS proprio_prenom, u.nom AS proprio_nom

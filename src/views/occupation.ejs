@@ -94,31 +94,37 @@
       <% if (l.proprio_id) { %>
         <a class="chip" href="/admin/occupation/compte/<%= l.proprio_id %>"><%= l.proprio_prenom %> <%= l.proprio_nom %></a>
         (<%= l.proprio_email || 'sans email' %>)<% if (l.proprio_statut !== 'actif') { %> — <span class="auteur">compte <%= l.proprio_statut === 'desactive' ? 'désactivé' : 'supprimé' %></span><% } %>
+        <% if (isAdmin) { %>
         <form method="post" action="/admin/occupation/lot/<%= l.id %>/proprietaire/retirer" class="formulaire-ligne" data-confirm="Retirer « <%= l.proprio_prenom %> <%= l.proprio_nom %> » du lot <%= l.numero %> ?" data-confirm-titre="Retirer le propriétaire">
           <button class="bouton-secondaire" type="submit">retirer le propriétaire</button>
         </form>
+        <% } %>
       <% } else { %><em>aucun compte</em><% } %><br>
       Unités :
       <% if (acceptees.length === 0) { %><em>aucune</em><% } %>
       <% for (const lu of acceptees) { %>
         <a class="chip" href="/admin/occupation?vue=unites#unite-<%= lu.unit_id %>"><%= lu.unite_label %></a>
+        <% if (isAdmin) { %>
         <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/<%= lu.id %>/retirer" class="formulaire-ligne" data-confirm="Retirer « <%= lu.unite_label %> » du lot <%= l.numero %> ?" data-confirm-titre="Retirer l'unité">
           <button class="bouton-secondaire" type="submit">retirer l'unité</button>
         </form>
+        <% } %>
       <% } %>
       <% for (const lu of enAttente) { %>
-        <div class="formulaire-ligne">⏳ demande d'ajout de <strong><%= lu.unite_label %></strong> (par <%= lu.demandeur_prenom %> <%= lu.demandeur_nom %>)
+        <div class="formulaire-ligne">⏳ demande d'ajout de <strong><%= lu.unite_label %></strong> (par <%= lu.demandeur_prenom %> <%= lu.demandeur_nom %>)<% if (!isAdmin) { %> — <span class="auteur">validation réservée à l'admin</span><% } %>
+          <% if (isAdmin) { %>
           <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/<%= lu.id %>/valider" class="formulaire-ligne" data-confirm="Accepter l'ajout de « <%= lu.unite_label %> » au lot <%= l.numero %> ?" data-confirm-titre="Accepter l'ajout">
             <button class="bouton-secondaire" type="submit" name="action" value="accepter">accepter</button>
           </form>
           <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/<%= lu.id %>/valider" class="formulaire-ligne" data-confirm="Refuser l'ajout de « <%= lu.unite_label %> » au lot <%= l.numero %> ?" data-confirm-titre="Refuser l'ajout">
             <button class="bouton-secondaire" type="submit" name="action" value="refuser">refuser</button>
           </form>
+          <% } %>
         </div>
       <% } %>
-      <% if (unitesLibres.length > 0) { %>
+      <% if (isAdmin && unitesLibres.length > 0) { %>
         <details>
-          <summary>Rattacher une unité à ce lot (CS/admin)</summary>
+          <summary>Rattacher une unité à ce lot (admin)</summary>
           <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/ajouter" class="formulaire formulaire-ligne" data-confirm="Rattacher l'unité choisie au lot <%= l.numero %> (accepté d'office) ?" data-confirm-titre="Rattacher une unité">
             <label>Unité libre
               <select name="unit_id" required>
@@ -143,8 +149,9 @@
           <button class="bouton-secondaire" type="submit">supprimer le lot</button>
         </form>
       <% } %>
+      <% if (isAdmin) { %>
       <details>
-        <summary>Racheter ce lot (CS/admin)</summary>
+        <summary>Racheter ce lot (admin)</summary>
         <form method="post" action="/admin/occupation/lot/<%= l.id %>/rachat" class="formulaire formulaire-ligne" data-confirm="Confirmer le rachat du lot <%= l.numero %> : créer le compte du nouvel acheteur et céder le lot ? L'ancien propriétaire perd ce lot (et est désactivé s'il n'a plus aucun rattachement)." data-confirm-titre="Rachat du lot">
           <label>Nom de l'acheteur <input type="text" name="nom" required></label>
           <label>Prénom de l'acheteur <input type="text" name="prenom" required></label>
@@ -153,6 +160,7 @@
           <button class="bouton-secondaire" type="submit">Racheter le lot</button>
         </form>
       </details>
+      <% } %>
     </li>
   <% } %>
 </ul>
