@@ -25,6 +25,7 @@
 - L'onglet Lots liste tous les lots avec : **n° de lot, désignation, type, tantièmes, compte propriétaire (cliquable → fiche compte), unités liées (et leur statut)** et les **demandes d'ajout d'unités en attente** (accepter/refuser). **Champ de recherche plaintext à la volée** (n° de lot, désignation, type, nom du propriétaire, unités).
 - **Modification des lots eux-mêmes** (tantièmes, désignation) et **création/suppression de lot** : **admin seul**, avec **modale de confirmation** ; chaque modification est **loguée avec son auteur et horodatée** (fil de suivi de la page).
 - **Rachat d'un lot** et **retrait du propriétaire** : **CS + admin**, depuis l'onglet Lots, avec modale de confirmation (voir ci-dessous).
+- **Rattachement direct d'une unité à un lot** : **CS + admin**, depuis l'onglet Lots (formulaire « Rattacher une unité à ce lot », modale de confirmation), réservé aux **unités libres** (n'appartenant à aucun lot — index partiel unique en base) ; le lien est créé en **`accepte` d'office** (pas de demande en attente) et alimente `unit_residents` en `proprietaire` pour le propriétaire du lot ; l'action est loguée dans le fil de suivi avec le vrai libellé de l'unité.
 
 ## Rachat d'un lot
 

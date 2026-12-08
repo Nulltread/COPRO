@@ -61,6 +61,12 @@ router.get('/', (req, res) => {
   const residentsActifs = db.prepare(
     "SELECT id, prenom, nom, email FROM users WHERE statut = 'actif' AND role != 'admin' ORDER BY nom, prenom"
   ).all();
+  // Unités libres (n'appartenant à aucun lot) pour le rattachement direct.
+  const unitesLibres = db.prepare(
+    `SELECT un.* FROM units un
+     WHERE NOT EXISTS (SELECT 1 FROM lot_units lu WHERE lu.unit_id = un.id AND lu.statut IN ('en_attente','accepte'))
+     ORDER BY un.type DESC, un.numero`
+  ).all();
 
   // --- Vue Lots ---
   const lots = db.prepare(
@@ -91,7 +97,7 @@ router.get('/', (req, res) => {
 
   res.render('occupation', {
     user: req.user, vue,
-    unites, parUnite, lotParUnite, ratAcceptes, demandesRattachement, residentsActifs,
+    unites, parUnite, lotParUnite, ratAcceptes, demandesRattachement, residentsActifs, unitesLibres,
     lots, parLot, events,
     isAdmin: isAdmin(req.user),
     message: req.query.message || null,
@@ -247,6 +253,32 @@ router.post('/lot/:id/unites/:luId/valider', (req, res) => {
   }
   notifierCS('lot', `Demande d'ajout de « ${lu.unite_label} » au lot ${lu.lot_numero} ${action === 'accepte' ? 'acceptée' : 'refusée'} par ${req.user.prenom} ${req.user.nom}.`, null, req.user.id);
   retour(req, res, 'lots', { message: `Demande ${action === 'accepte' ? 'acceptée' : 'refusée'}.` });
+});
+
+// Rattachement direct d'une unité libre à un lot (CS + admin, modale de
+// confirmation) : lien créé en 'accepte' d'office, sans demande en attente.
+router.post('/lot/:id/unites/ajouter', (req, res) => {
+  if (!isGestionnaire(req.user)) return interdit(req, res, 'Action réservée au conseil syndical.');
+  const db = getDb();
+  const lot = db.prepare('SELECT * FROM lots WHERE id = ?').get(Number(req.params.id));
+  if (!lot) return retour(req, res, 'lots', {});
+  const unitId = Number(req.body.unit_id);
+  const unite = db.prepare('SELECT * FROM units WHERE id = ?').get(unitId);
+  if (!unite) return retour(req, res, 'lots', { erreur: 'Unité introuvable.' });
+  const deja = db.prepare("SELECT COUNT(*) AS n FROM lot_units WHERE unit_id = ? AND statut IN ('en_attente','accepte')").get(unitId).n;
+  if (deja > 0) return retour(req, res, 'lots', { erreur: `« ${unite.label} » appartient déjà à un lot.` });
+  db.prepare("INSERT INTO lot_units (lot_id, unit_id, statut, valide_par, valide_at) VALUES (?, ?, 'accepte', ?, datetime('now'))")
+    .run(lot.id, unitId, req.user.id);
+  if (lot.user_id) {
+    db.prepare("INSERT OR IGNORE INTO unit_residents (unit_id, user_id, qualite) VALUES (?, ?, 'proprietaire')").run(unitId, lot.user_id);
+  }
+  logEvent(db, lot.id, 'unite', req.user.id, `Unité « ${unite.label} » rattachée directement au lot ${lot.numero}`);
+  if (lot.user_id) {
+    const proprio = db.prepare('SELECT prenom, nom FROM users WHERE id = ?').get(lot.user_id);
+    notifierUser(lot.user_id, null, 'lot', `L'unité « ${unite.label} » a été rattachée à votre lot ${lot.numero} par ${req.user.prenom} ${req.user.nom}.`);
+    notifierCS('lot', `Unité « ${unite.label} » rattachée au lot ${lot.numero} (propriétaire ${proprio.prenom} ${proprio.nom}) par ${req.user.prenom} ${req.user.nom}.`, null, req.user.id);
+  }
+  retour(req, res, 'lots', { message: `« ${unite.label} » rattachée au lot ${lot.numero}.` });
 });
 
 // Retrait d'une unité d'un lot (CS + admin), modale de confirmation.

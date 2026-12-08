@@ -245,6 +245,34 @@ test('lot → unité : demande du propriétaire, validation CS, une unité dans 
   assert.strictEqual(db.prepare('SELECT COUNT(*) AS n FROM unit_residents WHERE user_id = ? AND unit_id = ?').get(ids.r1, ids.villa2).n, 0);
 });
 
+test('rattachement direct d\'une unit\u00e9 libre \u00e0 un lot (CS/admin, accept\u00e9 d\'office)', async () => {
+  const cs = await client(); await login(cs, 'cs@test.local', 'motdepasse1');
+  const r1 = await client(); await login(r1, 'r1@test.local', 'motdepasse1');
+  const lotId = creerLot(910, ids.r1, 120);
+  // r1 (simple r\u00e9sident) ne peut pas rattacher directement
+  const resKo = await r1.req('POST', `/admin/occupation/lot/${lotId}/unites/ajouter`, { unit_id: String(ids.garage1) });
+  assert.strictEqual(resKo.status, 403);
+  // le CS rattache le garage1 (libre) au lot : accept\u00e9 d'office + unit_residents propri\u00e9taire
+  const res = await cs.req('POST', `/admin/occupation/lot/${lotId}/unites/ajouter`, { unit_id: String(ids.garage1) });
+  assert.strictEqual(res.status, 302);
+  const lu = db.prepare('SELECT * FROM lot_units WHERE lot_id = ? AND unit_id = ?').get(lotId, ids.garage1);
+  assert.strictEqual(lu.statut, 'accepte');
+  assert.strictEqual(lu.valide_par, ids.cs);
+  assert.strictEqual(db.prepare('SELECT qualite FROM unit_residents WHERE user_id = ? AND unit_id = ?').get(ids.r1, ids.garage1).qualite, 'proprietaire');
+  // unit\u00e9 d\u00e9j\u00e0 dans un lot : refus avec erreur
+  const lot2 = creerLot(911, ids.r2, 10);
+  const resDeja = await cs.req('POST', `/admin/occupation/lot/${lot2}/unites/ajouter`, { unit_id: String(ids.garage1) });
+  assert.strictEqual(resDeja.status, 302);
+  assert.ok((resDeja.headers.get('location') || '').includes('erreur='));
+  assert.strictEqual(db.prepare('SELECT COUNT(*) AS n FROM lot_units WHERE lot_id = ?').get(lot2).n, 0);
+  // unit\u00e9 inconnue : erreur
+  const resKo2 = await cs.req('POST', `/admin/occupation/lot/${lot2}/unites/ajouter`, { unit_id: '9999' });
+  assert.ok((resKo2.headers.get('location') || '').includes('erreur='));
+  // logu\u00e9 dans le fil de suivi avec le vrai label de l'unit\u00e9
+  const ev = db.prepare("SELECT * FROM lot_events WHERE lot_id = ? AND type = 'unite'").get(lotId);
+  assert.ok(ev && ev.contenu.includes('Garage 1') && !ev.contenu.includes('undefined'));
+});
+
 test('rachat d\'un lot (CS) : nouveau compte, transfert du lot et des unités, désactivation si plus aucun rattachement', async () => {
   const { hashPassword } = require('../src/auth');
   const cs = await client(); await login(cs, 'cs@test.local', 'motdepasse1');

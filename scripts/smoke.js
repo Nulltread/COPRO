@@ -59,6 +59,9 @@ async function main() {
   checks.push(['admin voit comptes', (await req('GET', '/admin/comptes')).status === 200]);
   checks.push(['panneau admin', (await req('GET', '/admin')).status === 200]);
   checks.push(['page Occupation lots admin', (await req('GET', '/admin/occupation?vue=lots')).status === 200]);
+  await req('POST', '/admin/occupation/lots/creer', { numero: '999', designation: 'Lot test', type_lot: 'Appartement', tantiemes: '10' });
+  checks.push(['form rattacher unité à un lot présent', (await (await req('GET', '/admin/occupation?vue=lots')).text()).includes('/unites/ajouter')]);
+  checks.push(['création lot admin loguée', (await (await req('GET', '/admin/occupation?vue=lots')).text()).includes('Lot 999 créé')]);
   checks.push(['page Occupation unités admin', (await req('GET', '/admin/occupation?vue=unites')).status === 200]);
 
   const r = await req('POST', '/connexion', { email: 'resident1@copro.local', motdepasse: 'demo1234' });

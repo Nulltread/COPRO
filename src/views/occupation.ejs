@@ -116,6 +116,19 @@
           </form>
         </div>
       <% } %>
+      <% if (unitesLibres.length > 0) { %>
+        <details>
+          <summary>Rattacher une unité à ce lot (CS/admin)</summary>
+          <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/ajouter" class="formulaire formulaire-ligne" data-confirm="Rattacher l'unité choisie au lot <%= l.numero %> (accepté d'office) ?" data-confirm-titre="Rattacher une unité">
+            <label>Unité libre
+              <select name="unit_id" required>
+                <% for (const un of unitesLibres) { %><option value="<%= un.id %>"><%= un.label %></option><% } %>
+              </select>
+            </label>
+            <button class="bouton-secondaire" type="submit">Rattacher l'unité</button>
+          </form>
+        </details>
+      <% } %>
       <% if (isAdmin) { %>
         <details>
           <summary>Modifier le lot (admin)</summary>
