@@ -3,7 +3,7 @@
 ## Source et référentiel des lots
 
 - La **clé de répartition CCG** est la seule source faisant foi : les fichiers BAT A, BAT B, GARAGE A, GARAGE B et HORS LOT 39 sont **ignorés**. La CCG décrit **123 lots** : n° de lot, désignation, type de lot, **valeur = tantièmes** du lot, et **copropriétaire** (un seul nom par lot — parfois un couple « X & Y », très souvent le bailleur social).
-- Le **référentiel des lots est fixe** : les 123 lots de la CCG sont créés par le script de peuplement (ci-dessous) ; aucun lot ne peut être ajouté ou supprimé dans l'application.
+- Les 123 lots de la CCG sont créés par le script de peuplement (ci-dessous). **L'admin peut ensuite créer et supprimer des lots** depuis la page Occupation (voir ci-dessous) : création avec numéro unique, désignation, type et tantièmes ; suppression uniquement si le lot est **vide** (sans propriétaire, sans unité rattachée), avec modale de confirmation et log.
 - Le **mapping lot ↔ unités n'existe pas à date** : les lots sont créés **sans aucune unité**, le lien se construit au fil de l'eau (ci-dessous). La numérotation des lots de la CCG ne correspond **pas** à la numérotation des unités (ex. un lot contient un appartement ET un garage).
 
 ## Lot et unités
@@ -11,7 +11,7 @@
 - Un **lot est composé de zéro, une ou plusieurs unités** (villa / garage). **Une unité appartient à au plus un lot.**
 - Les **propriétaires sont toujours liés aux unités de leur lot** : ils ne se rattachent jamais directement à une unité. À l'inverse, les **locataires se rattachent directement aux unités**, par demande (voir `rattachements.md`).
 - **Ajout d'une unité à un lot** : le propriétaire la propose depuis son profil (« Mes lots », voir `profil-compte-utilisateur.md`) en choisissant une unité **libre** (n'appartenant à aucun lot) ; la proposition est **acceptée ou refusée par un membre du CS ou l'admin** (mêmes règles de notification que les rattachements). Tant qu'elle n'est pas acceptée, l'unité n'est pas liée au lot.
-- **Retrait d'une unité d'un lot** : réservé au **CS/admin** (le propriétaire ne peut que proposer un ajout) — protection de l'historique.
+- **Retrait d'une unité d'un lot** : **CS + admin** (le propriétaire ne peut que proposer un ajout), avec modale de confirmation — protection de l'historique.
 - **Un compte ne peut être rattaché qu'une seule fois à une unité** : soit propriétaire (via un lot contenant l'unité), soit locataire (via une demande acceptée) — jamais les deux sur la même unité.
 
 ## Propriétaire d'un lot
@@ -19,12 +19,12 @@
 - **Un lot a exactement un compte propriétaire.** Un même compte peut être propriétaire de **plusieurs lots** (dédoublonné : un seul compte pour « ERILIA-LOGIREM » quel que soit son nombre de lots, et un seul compte par personne possédant plusieurs lots).
 - Un propriétaire peut aussi être **locataire** d'une autre unité (voir `rattachements.md`).
 
-## Onglet « Lots »
+## Page « Occupation » (onglet Lots)
 
-- Lien **« Lots »** dans la barre de navigation, à côté de « Comptes » ; visible au **gestionnaire (CS + admin)**.
-- La page liste tous les lots avec : **n° de lot, désignation, type, tantièmes, compte propriétaire, unités liées** (et leur statut) et les **demandes d'ajout d'unités en attente**. **Champ de recherche plaintext à la volée** (n° de lot, désignation, type, nom du propriétaire, unités).
-- **Modification des lots eux-mêmes** (tantièmes, désignation, ajout/retrait d'unité, changement de propriétaire hors rachat) : **admin seul**, avec **modale de confirmation** ; chaque modification est **loguée avec son auteur et horodatée** (fil de suivi de la page).
-- **Rachat d'un lot** : **CS + admin**, depuis l'onglet Lots (voir ci-dessous).
+- La page **Occupation** (`/admin/occupation`, lien « Occupation » dans la barre de navigation avec badge du nombre de demandes de rattachement en attente) regroupe les vues **Unités** et **Lots** (onglets segmentés, pleine largeur en mobile) ; visible au **gestionnaire (CS + admin)**.
+- L'onglet Lots liste tous les lots avec : **n° de lot, désignation, type, tantièmes, compte propriétaire (cliquable → fiche compte), unités liées (et leur statut)** et les **demandes d'ajout d'unités en attente** (accepter/refuser). **Champ de recherche plaintext à la volée** (n° de lot, désignation, type, nom du propriétaire, unités).
+- **Modification des lots eux-mêmes** (tantièmes, désignation) et **création/suppression de lot** : **admin seul**, avec **modale de confirmation** ; chaque modification est **loguée avec son auteur et horodatée** (fil de suivi de la page).
+- **Rachat d'un lot** et **retrait du propriétaire** : **CS + admin**, depuis l'onglet Lots, avec modale de confirmation (voir ci-dessous).
 
 ## Rachat d'un lot
 

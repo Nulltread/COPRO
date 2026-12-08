@@ -11,7 +11,10 @@ L'unité d'œuvre est la **villa, le garage ou les parties communes**.
 - Une unité peut avoir un **propriétaire** (via le lot auquel elle appartient — voir `35-lots.md`) **et un locataire** (rattachement direct, voir `rattachements.md`) : les deux sont notifiés et peuvent agir.
 - Les **tantièmes** sont un attribut du **lot**, pas de l'unité — voir `tantiemes.md` et `35-lots.md`.
 
-## Page « Unités » (`/admin/unites`)
+## Page « Occupation » (`/admin/occupation`)
 
-- Réservée au **CS et à l'admin** : lien « Unités » dans la barre de navigation (desktop et menu mobile), avec un **badge du nombre de demandes de rattachement en attente**.
-- Affiche **toutes les unités** (villas, garages, parties communes) avec les **comptes rattachés** (occupants, qualité), ainsi que les **demandes de rattachement en attente** avec boutons Accepter / Refuser (voir `rattachements.md`).
+- Réservée au **CS et à l'admin** : lien « Occupation » dans la barre de navigation (desktop et menu mobile), avec un **badge du nombre de demandes de rattachement en attente**.
+- **Deux onglets segmentés** (pleine largeur en mobile) : **Unités** et **Lots** (voir `35-lots.md`). Les liens entre entités sont des **chips cliquables** (lot ↔ unités ↔ occupants/propriétaire).
+- Onglet **Unités** : toutes les unités (villas, garages, parties communes) avec leur lot, leurs **occupants cliquables** (fiche compte en lecture seule — éditable si c'est le compte de l'utilisateur connecté), les **demandes de rattachement en attente** (boutons Accepter / Refuser, voir `rattachements.md`), et les actions **forcer / supprimer un rattachement locataire→unité** (CS + admin, modale de confirmation).
+- Onglet **Lots** : voir `35-lots.md` (lots, propriétaires cliquables, unités, demandes d'ajout, rachat, création/suppression/modification de lot par l'admin).
+- Champ de **recherche à la volée** dans chaque onglet.

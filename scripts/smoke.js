@@ -38,16 +38,16 @@ async function main() {
   checks.push(['tableau de bord CS', (await req('GET', '/tableau-de-bord')).status === 200]);
   checks.push(['page comptes CS', (await req('GET', '/admin/comptes')).status === 200]);
   checks.push(['formulaire création de compte (CS)', (await (await req('GET', '/admin/comptes')).text()).includes('action="/admin/comptes/creer"')]);
-  checks.push(['page lots CS', (await req('GET', '/admin/lots')).status === 200]);
-  checks.push(['lien Lots dans la nav (CS)', (await (await req('GET', '/tickets')).text()).includes('href="/admin/lots"')]);
+  checks.push(['page Occupation (vue lots) CS', (await req('GET', '/admin/occupation?vue=lots')).status === 200]);
+  checks.push(['lien Occupation dans la nav (CS)', (await (await req('GET', '/tickets')).text()).includes('href="/admin/occupation"')]);
   const pageInscr = await (await req('GET', '/inscription')).text();
   checks.push(['inscription locataire-only (plus de select qualité)', !pageInscr.includes('name="qualite"')]);
   checks.push(['page réinitialisation mdp', (await req('GET', '/reinitialiser-mot-de-passe?token=abc')).status === 200]);
   checks.push(['page entreprises CS', (await req('GET', '/entreprises')).status === 200]);
   checks.push(['panneau admin interdit au CS', (await req('GET', '/admin')).status === 403]);
-  checks.push(['page unités CS', (await req('GET', '/admin/unites')).status === 200]);
-  checks.push(['lien Unités dans la nav (CS)', (await (await req('GET', '/tickets')).text()).includes('href="/admin/unites"')]);
+  checks.push(['page Occupation (vue unités) CS', (await req('GET', '/admin/occupation?vue=unites')).status === 200]);
   checks.push(['plus d\'écran rattachements dédié', (await req('GET', '/rattachements')).status === 404]);
+  checks.push(['fiche compte CS', (await req('GET', '/admin/occupation/compte/2')).status === 200]);
   checks.push(['profil', (await req('GET', '/profil')).status === 200]);
   checks.push(['notifications', (await req('GET', '/notifications')).status === 200]);
   checks.push(['nouveau ticket (form)', (await req('GET', '/tickets/nouveau')).status === 200]);
@@ -58,13 +58,13 @@ async function main() {
   checks.push(['login admin unique', ca.status === 302]);
   checks.push(['admin voit comptes', (await req('GET', '/admin/comptes')).status === 200]);
   checks.push(['panneau admin', (await req('GET', '/admin')).status === 200]);
-  checks.push(['page lots admin', (await req('GET', '/admin/lots')).status === 200]);
-  checks.push(['page unités admin', (await req('GET', '/admin/unites')).status === 200]);
+  checks.push(['page Occupation lots admin', (await req('GET', '/admin/occupation?vue=lots')).status === 200]);
+  checks.push(['page Occupation unités admin', (await req('GET', '/admin/occupation?vue=unites')).status === 200]);
 
   const r = await req('POST', '/connexion', { email: 'resident1@copro.local', motdepasse: 'demo1234' });
   checks.push(['login résident', r.status === 302]);
   const listeDefaut = await (await req('GET', '/tickets')).text();
-  checks.push(['page lots interdite au résident', (await req('GET', '/admin/lots')).status === 403]);
+  checks.push(['page Occupation interdite au résident', (await req('GET', '/admin/occupation')).status === 403]);
   checks.push(['filtre défaut = ses unités (voit Fuite)', listeDefaut.includes('Fuite')]);
   const t3res = await (await req('GET', '/tickets/3')).text();
   checks.push(['ticket planifié : section Bilans masquée aux non-concernés', !t3res.includes('Bilans de l’intervention')]);
@@ -74,7 +74,7 @@ async function main() {
   checks.push(['lecture ouverte : détail ticket villa 20/21', (await req('GET', '/tickets/5')).status === 200]);
   const formRes = await (await req('GET', '/tickets/nouveau')).text();
   checks.push(['form résident sans parties communes', !formRes.includes('Parties communes')]);
-  checks.push(['page unités interdite au résident', (await req('GET', '/admin/unites')).status === 403]);
+  checks.push(['anciennes URL lots/unites redirigées', (await req('GET', '/admin/lots')).status === 302 && (await req('GET', '/admin/unites')).status === 302]);
   const profilRes = await (await req('GET', '/profil')).text();
   checks.push(['profil : contrôle custom des rattachements (type + n° + statut)', profilRes.includes('rattachement-pill')]);
   checks.push(['profil : plus de bouton "voir mes rattachements"', !profilRes.includes("Voir l'état de mes rattachements")]);

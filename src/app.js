@@ -91,8 +91,10 @@ function createApp() {
   app.use('/tickets', require('./routes/tickets').router);
   app.use('/documents', require('./routes/documents'));
   app.use('/', require('./routes/fichiers'));
-  app.use('/admin/lots', require('./routes/lots'));
-  app.use('/admin/unites', require('./routes/unites'));
+  // Anciennes pages Unités/Lots remplacées par la page unique « Occupation ».
+  app.get('/admin/lots', (req, res) => res.redirect('/admin/occupation?vue=lots'));
+  app.get('/admin/unites', (req, res) => res.redirect('/admin/occupation?vue=unites'));
+  app.use('/admin/occupation', require('./routes/occupation'));
   app.use('/admin', require('./routes/admin'));
   app.use('/entreprises', require('./routes/entreprises'));
   app.use('/rattachements', require('./routes/rattachements'));

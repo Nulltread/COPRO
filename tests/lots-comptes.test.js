@@ -179,17 +179,21 @@ test('compte désactivé : 403 avec message distinct, conserve tickets et histor
   assert.strictEqual(db2.prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ?').get(id).n, 0);
 });
 
-test('onglet Lots : droits (CS/admin voient, résident 403), nav présente', async () => {
+test('page Occupation : droits (CS/admin voient, résident 403), nav présente', async () => {
   const cs = await client(); await login(cs, 'cs@test.local', 'motdepasse1');
   const r1 = await client(); await login(r1, 'r1@test.local', 'motdepasse1');
   const admin = await client(); await login(admin, 'admin@test.local', 'motdepasse1');
-  assert.strictEqual((await r1.req('GET', '/admin/lots')).status, 403);
-  const pageCS = await cs.req('GET', '/admin/lots');
+  assert.strictEqual((await r1.req('GET', '/admin/occupation')).status, 403);
+  const pageCS = await cs.req('GET', '/admin/occupation?vue=lots');
   assert.strictEqual(pageCS.status, 200);
   const htmlCS = await pageCS.text();
   assert.ok(htmlCS.includes('id="recherche-lots"'));
-  assert.ok(htmlCS.includes('/admin/lots')); // nav
-  assert.strictEqual((await admin.req('GET', '/admin/lots')).status, 200);
+  assert.ok(htmlCS.includes('/admin/occupation')); // nav
+  assert.strictEqual((await admin.req('GET', '/admin/occupation')).status, 200);
+  // anciennes URL redirigées
+  const oldLots = await cs.req('GET', '/admin/lots');
+  assert.strictEqual(oldLots.status, 302);
+  assert.ok((oldLots.headers.get('location') || '').includes('/admin/occupation'));
 });
 
 test('lot → unité : demande du propriétaire, validation CS, une unité dans au plus un lot, une seule fois par compte', async () => {
@@ -211,7 +215,7 @@ test('lot → unité : demande du propriétaire, validation CS, une unité dans 
   const resDeja = await r1.req('POST', `/profil/lots/${lotId}/demander-unite`, { unite_id: String(ids.villa1) });
   assert.ok((resDeja.headers.get('location') || '').includes('erreur='));
   // validation par le CS : accepté -> unit_residents du propriétaire
-  const resVal = await cs.req('POST', `/admin/lots/${lotId}/unites/${lu.id}/valider`, { action: 'accepter' });
+  const resVal = await cs.req('POST', `/admin/occupation/lot/${lotId}/unites/${lu.id}/valider`, { action: 'accepter' });
   assert.strictEqual(resVal.status, 302);
   assert.strictEqual(db.prepare('SELECT statut FROM lot_units WHERE id = ?').get(lu.id).statut, 'accepte');
   assert.strictEqual(db.prepare('SELECT qualite FROM unit_residents WHERE user_id = ? AND unit_id = ?').get(ids.r1, ids.villa2).qualite, 'proprietaire');
@@ -227,18 +231,16 @@ test('lot → unité : demande du propriétaire, validation CS, une unité dans 
   const resReclame = await r1.req('POST', '/profil/reclamer', { unite_id: String(ids.villa2) });
   assert.ok((resReclame.headers.get('location') || '').includes('erreur='));
   // modification des tantièmes : CS refusé, admin accepté + logué
-  const resModCS = await cs.req('POST', `/admin/lots/${lotId}/modifier`, { designation: 'Appt T4', type_lot: 'Appartement', tantiemes: '300' });
+  const resModCS = await cs.req('POST', `/admin/occupation/lot/${lotId}/modifier`, { designation: 'Appt T4', type_lot: 'Appartement', tantiemes: '300' });
   assert.strictEqual(resModCS.status, 403);
-  const resModAdmin = await admin.req('POST', `/admin/lots/${lotId}/modifier`, { designation: 'Appt T4', type_lot: 'Appartement', tantiemes: '300' });
+  const resModAdmin = await admin.req('POST', `/admin/occupation/lot/${lotId}/modifier`, { designation: 'Appt T4', type_lot: 'Appartement', tantiemes: '300' });
   assert.strictEqual(resModAdmin.status, 302);
   assert.strictEqual(db.prepare('SELECT tantiemes FROM lots WHERE id = ?').get(lotId).tantiemes, 300);
   const ev = db.prepare("SELECT * FROM lot_events WHERE lot_id = ? AND type = 'modification'").get(lotId);
   assert.ok(ev && ev.contenu.includes('250 → 300'));
-  // retrait d'une unité du lot : admin seul
-  const resRetraitCS = await cs.req('POST', `/admin/lots/${lotId}/unites/${lu.id}/retirer`);
-  assert.strictEqual(resRetraitCS.status, 403);
-  const resRetraitAdmin = await admin.req('POST', `/admin/lots/${lotId}/unites/${lu.id}/retirer`);
-  assert.strictEqual(resRetraitAdmin.status, 302);
+  // retrait d'une unité du lot : CS et admin (suppression de rattachement)
+  const resRetraitCS = await cs.req('POST', `/admin/occupation/lot/${lotId}/unites/${lu.id}/retirer`);
+  assert.strictEqual(resRetraitCS.status, 302);
   assert.strictEqual(db.prepare('SELECT COUNT(*) AS n FROM lot_units WHERE id = ?').get(lu.id).n, 0);
   assert.strictEqual(db.prepare('SELECT COUNT(*) AS n FROM unit_residents WHERE user_id = ? AND unit_id = ?').get(ids.r1, ids.villa2).n, 0);
 });
@@ -254,10 +256,10 @@ test('rachat d\'un lot (CS) : nouveau compte, transfert du lot et des unités, d
   db.prepare("INSERT INTO lot_units (lot_id, unit_id, statut, demande_par, valide_par) VALUES (?, ?, 'accepte', ?, ?)").run(lotId, ids.villa2, solo, ids.cs);
   db.prepare("INSERT INTO unit_residents (unit_id, user_id, qualite) VALUES (?, ?, 'proprietaire')").run(ids.villa2, solo);
   // un non-gestionnaire ne peut pas racheter
-  const resKo = await r1.req('POST', `/admin/lots/${lotId}/rachat`, { nom: 'X', prenom: 'Y' });
+  const resKo = await r1.req('POST', `/admin/occupation/lot/${lotId}/rachat`, { nom: 'X', prenom: 'Y' });
   assert.strictEqual(resKo.status, 403);
   // rachat par le CS, avec email pour l'acheteur
-  const res = await cs.req('POST', `/admin/lots/${lotId}/rachat`, { nom: 'Acheteur', prenom: 'Anna', email: 'acheteur@test.local' });
+  const res = await cs.req('POST', `/admin/occupation/lot/${lotId}/rachat`, { nom: 'Acheteur', prenom: 'Anna', email: 'acheteur@test.local' });
   assert.strictEqual(res.status, 302);
   const lot = db.prepare('SELECT * FROM lots WHERE id = ?').get(lotId);
   assert.notStrictEqual(lot.user_id, solo);
@@ -290,7 +292,7 @@ test('rachat : un vendeur qui reste locataire ailleurs garde son compte actif', 
   // il est aussi locataire accepté du garage 1
   db.prepare("INSERT INTO rattachements (unit_id, user_id, qualite, statut, valide_par) VALUES (?, ?, 'locataire', 'accepte', ?)").run(ids.garage1, vendeur, ids.r1);
   db.prepare("INSERT INTO unit_residents (unit_id, user_id, qualite) VALUES (?, ?, 'locataire')").run(ids.garage1, vendeur);
-  const res = await cs.req('POST', `/admin/lots/${lotId}/rachat`, { nom: 'Nouveau', prenom: 'Nora' });
+  const res = await cs.req('POST', `/admin/occupation/lot/${lotId}/rachat`, { nom: 'Nouveau', prenom: 'Nora' });
   assert.strictEqual(res.status, 302);
   // il reste actif (rattachement locataire conservé)
   assert.strictEqual(db.prepare('SELECT statut FROM users WHERE id = ?').get(vendeur).statut, 'actif');

@@ -272,7 +272,24 @@
     });
   }
 
-  // --- Recherche à la volée sur la liste des lots (spec 35) ---
+  // --- Recherche à la volée sur la liste des unités (page Occupation) ---
+  var rechercheUnites = document.getElementById('recherche-unites');
+  if (rechercheUnites) {
+    var lignesUnites = Array.prototype.slice.call(document.querySelectorAll('#liste-unites li'));
+    var aucunUnites = document.getElementById('recherche-aucun-unites');
+    rechercheUnites.addEventListener('input', function () {
+      var q = rechercheUnites.value.trim().toLowerCase();
+      var visibles = 0;
+      lignesUnites.forEach(function (li) {
+        var ok = !q || (li.dataset.recherche || li.textContent.toLowerCase()).indexOf(q) !== -1;
+        li.style.display = ok ? '' : 'none';
+        if (ok) visibles++;
+      });
+      if (aucunUnites) aucunUnites.hidden = visibles > 0;
+    });
+  }
+
+  // --- Recherche à la volée sur la liste des lots (page Occupation) ---
   var rechercheLots = document.getElementById('recherche-lots');
   if (rechercheLots) {
     var lignesLots = Array.prototype.slice.call(document.querySelectorAll('#liste-lots li'));

@@ -1,0 +1,34 @@
+<%- include('partials/header', { titre: 'Fiche compte' }) %>
+<h1><%= compte.prenom %> <%= compte.nom %></h1>
+<% if (moiMeme) { %><p class="info">C'est votre compte — <a href="/profil">modifier mon profil</a>.</p><% } %>
+<ul class="liste-simple">
+  <li><strong>Email :</strong> <%= compte.email || 'aucun' %></li>
+  <li><strong>Téléphone :</strong> <%= compte.telephone || '—' %></li>
+  <li><strong>Rôle :</strong> <%= compte.role %><% if (compte.conseil_syndical === 1) { %> — membre du conseil syndical<% } %> — <span class="auteur">compte <%= compte.statut %></span></li>
+</ul>
+<h2>Unités rattachées</h2>
+<% if (unites.length === 0) { %><p class="aide">Aucune unité.</p><% } else { %>
+<ul class="liste-simple">
+  <% for (const un of unites) { %><li><%= un.unite_label %> — <span class="auteur"><%= un.qualite %></span></li><% } %>
+</ul>
+<% } %>
+<h2>Lots</h2>
+<% if (lots.length === 0) { %><p class="aide">Aucun lot.</p><% } else { %>
+<ul class="liste-simple">
+  <% for (const l of lots) { %><li><a class="chip" href="/admin/occupation?vue=lots">Lot <%= l.numero %></a> — <%= l.designation %> (<%= l.type_lot %>) — <%= l.tantiemes %> tantièmes</li><% } %>
+</ul>
+<% } %>
+<h2>Rattachements</h2>
+<% if (rattachements.length === 0) { %><p class="aide">Aucun.</p><% } else { %>
+<ul class="liste-simple">
+  <% for (const r of rattachements) { %>
+    <li><%= r.unite_label %> — <%= r.qualite %> —
+      <% if (r.statut === 'en_attente') { %>⏳ en attente<% } %>
+      <% if (r.statut === 'accepte') { %>✅ accepté<% } %>
+      <% if (r.statut === 'refuse') { %>❌ refusé / retiré<% } %>
+    </li>
+  <% } %>
+</ul>
+<% } %>
+<p><a href="/admin/occupation">← Retour à Occupation</a></p>
+<%- include('partials/footer') %>

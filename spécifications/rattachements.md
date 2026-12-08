@@ -10,7 +10,8 @@
 
 ## Validation des demandes en attente
 
-- La validation (accepter / refuser) se fait **directement dans la notification** de demande de rattachement (boutons **Accepter / Refuser** affichés dans la notification, avec les mêmes règles : résident de l'unité concernée, membre du CS ou admin) et depuis la **page Unités** (`/admin/unites`).
+- La validation (accepter / refuser) se fait **directement dans la notification** de demande de rattachement (boutons **Accepter / Refuser** affichés dans la notification, avec les mêmes règles : résident de l'unité concernée, membre du CS ou admin) et depuis la **page Occupation** (onglet Unités).
+- **Forçage et suppression d'un rattachement** (CS + admin, à tout moment, avec modale de confirmation) : forcer un rattachement locataire→unité ou propriétaire→lot, ou supprimer un rattachement existant — depuis la page Occupation.
 - Il n'existe **pas d'écran dédié « rattachements »** : le suivi de ses propres demandes se fait dans **Mon profil** (section « Mes rattachements »).
 
 ## Section « Mes rattachements » dans Mon profil

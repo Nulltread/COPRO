@@ -1,0 +1,172 @@
+<%- include('partials/header', { titre: 'Occupation' }) %>
+<h1>Occupation</h1>
+<% if (message) { %><p class="info"><%= message %></p><% } %>
+<% if (erreur) { %><p class="erreur"><%= erreur %></p><% } %>
+<p class="aide">Qui occupe quelle unité, qui est propriétaire de quel lot, et quels comptes sont rattachés. Réservé au <strong>CS et à l'admin</strong>. Cliquez sur un nom pour voir la fiche du compte.</p>
+<nav class="onglets" aria-label="Vues">
+  <a class="onglet <%= vue === 'unites' ? 'actif' : '' %>" href="/admin/occupation?vue=unites">🏠 Unités</a>
+  <a class="onglet <%= vue === 'lots' ? 'actif' : '' %>" href="/admin/occupation?vue=lots">📦 Lots</a>
+</nav>
+
+<% if (vue === 'unites') { %>
+<% if (demandesRattachement.length > 0) { %>
+<section class="bloc">
+  <h2>Demandes de rattachement en attente</h2>
+  <ul class="liste-simple">
+    <% for (const d of demandesRattachement) { %>
+      <li>
+        <a class="chip" href="/admin/occupation/compte/<%= d.user_id %>"><%= d.user_prenom %> <%= d.user_nom %></a>
+        demande à être rattaché à <strong><%= d.unite_label %></strong> en tant que <%= d.qualite %>.
+        <form method="post" action="/rattachements/<%= d.id %>/valider" class="formulaire-ligne">
+          <input type="hidden" name="suite" value="/admin/occupation?vue=unites">
+          <button class="bouton" type="submit" name="action" value="accepter">Accepter</button>
+          <button class="bouton-secondaire" type="submit" name="action" value="refuser">Refuser</button>
+        </form>
+      </li>
+    <% } %>
+  </ul>
+</section>
+<% } %>
+<details class="bloc">
+  <summary>Forcer un rattachement (CS/admin)</summary>
+  <form method="post" action="/admin/occupation/rattachement/forcer" class="formulaire" data-confirm="Forcer ce rattachement ?" data-confirm-titre="Forcer un rattachement">
+    <input type="hidden" name="vue" value="unites">
+    <label>Compte
+      <select name="user_id" required>
+        <% for (const u of residentsActifs) { %><option value="<%= u.id %>"><%= u.nom %> <%= u.prenom %><% if (u.email) { %> (<%= u.email %>)<% } %></option><% } %>
+      </select>
+    </label>
+    <label>En tant que locataire de l'unité
+      <select name="unit_id" required>
+        <% for (const un of unites) { %><option value="<%= un.id %>"><%= un.label %></option><% } %>
+      </select>
+    </label>
+    <input type="hidden" name="mode" value="locataire_unite">
+    <button class="bouton-secondaire" type="submit">Forcer le rattachement locataire → unité</button>
+  </form>
+  <form method="post" action="/admin/occupation/rattachement/forcer" class="formulaire" data-confirm="Forcer ce propriétaire sur ce lot ?" data-confirm-titre="Forcer un rattachement">
+    <input type="hidden" name="vue" value="lots">
+    <label>Compte propriétaire
+      <select name="user_id" required>
+        <% for (const u of residentsActifs) { %><option value="<%= u.id %>"><%= u.nom %> <%= u.prenom %><% if (u.email) { %> (<%= u.email %>)<% } %></option><% } %>
+      </select>
+    </label>
+    <label>Lot
+      <select name="lot_id" required>
+        <% for (const l of lots) { %><option value="<%= l.id %>">Lot <%= l.numero %></option><% } %>
+      </select>
+    </label>
+    <input type="hidden" name="mode" value="proprietaire_lot">
+    <button class="bouton-secondaire" type="submit">Forcer le rattachement propriétaire → lot</button>
+  </form>
+</details>
+<input type="search" id="recherche-unites" class="recherche" placeholder="Rechercher une unité (n°, occupant, lot)…" autocomplete="off">
+<ul class="liste-simple" id="liste-unites">
+  <% for (const un of unites) { %>
+    <% const occ = parUnite.get(un.id) || []; %>
+    <% const lot = lotParUnite.get(un.id); %>
+    <li data-recherche="<%= (un.label + ' ' + un.type + ' ' + (lot ? 'lot ' + lot.lot_numero : '') + ' ' + occ.map(o => o.nom + ' ' + o.prenom).join(' ')).toLowerCase() %>">
+      <strong><%= un.label %></strong>
+      <% if (lot) { %> — <a class="chip" href="/admin/occupation?vue=lots">lot <%= lot.lot_numero %></a><% } %><br>
+      Occupants :
+      <% if (occ.length === 0) { %><em>aucun</em><% } %>
+      <% for (const o of occ) { %>
+        <a class="chip" href="/admin/occupation/compte/<%= o.user_id %>"><%= o.prenom %> <%= o.nom %></a> <span class="auteur">(<%= o.qualite %>)</span>
+        <% const ratId = ratAcceptes.get(un.id + ':' + o.user_id); %>
+        <% if (ratId) { %>
+          <form method="post" action="/admin/occupation/rattachement/<%= ratId %>/detacher" class="formulaire-ligne" data-confirm="Supprimer le rattachement de « <%= o.prenom %> <%= o.nom %> » à « <%= un.label %> » ?" data-confirm-titre="Supprimer le rattachement">
+            <button class="bouton-secondaire" type="submit">supprimer le rattachement</button>
+          </form>
+        <% } %>
+      <% } %>
+    </li>
+  <% } %>
+</ul>
+<p class="aide" id="recherche-aucun-unites" hidden>Aucune unité ne correspond à cette recherche.</p>
+<% } else { %>
+<% if (isAdmin) { %>
+<details class="bloc">
+  <summary>Créer un lot (admin)</summary>
+  <form method="post" action="/admin/occupation/lots/creer" class="formulaire" data-confirm="Créer ce lot ?" data-confirm-titre="Créer un lot">
+    <label>Numéro <input type="number" name="numero" min="1" step="1" required></label>
+    <label>Désignation <input type="text" name="designation"></label>
+    <label>Type de lot <input type="text" name="type_lot" placeholder="ex. Appartement"></label>
+    <label>Tantièmes <input type="number" name="tantiemes" min="0" step="1" value="0" required></label>
+    <button class="bouton-secondaire" type="submit">Créer le lot</button>
+  </form>
+</details>
+<% } %>
+<input type="search" id="recherche-lots" class="recherche" placeholder="Rechercher un lot (n°, désignation, type, propriétaire, unité)…" autocomplete="off">
+<ul class="liste-simple" id="liste-lots">
+  <% for (const l of lots) { %>
+    <% const lus = parLot.get(l.id) || []; %>
+    <% const acceptees = lus.filter(x => x.statut === 'accepte'); %>
+    <% const enAttente = lus.filter(x => x.statut === 'en_attente'); %>
+    <li data-recherche="<%= ('lot ' + l.numero + ' ' + l.designation + ' ' + l.type_lot + ' ' + (l.proprio_prenom || '') + ' ' + (l.proprio_nom || '') + ' ' + acceptees.map(x => x.unite_label).join(' ') + ' ' + enAttente.map(x => x.unite_label).join(' ') + ' tantiemes ' + l.tantiemes).toLowerCase() %>">
+      <strong>Lot <%= l.numero %></strong> — <%= l.designation %> (<%= l.type_lot %>) — <strong>tantièmes : <%= l.tantiemes %></strong><br>
+      Propriétaire :
+      <% if (l.proprio_id) { %>
+        <a class="chip" href="/admin/occupation/compte/<%= l.proprio_id %>"><%= l.proprio_prenom %> <%= l.proprio_nom %></a>
+        (<%= l.proprio_email || 'sans email' %>)<% if (l.proprio_statut !== 'actif') { %> — <span class="auteur">compte <%= l.proprio_statut === 'desactive' ? 'désactivé' : 'supprimé' %></span><% } %>
+        <form method="post" action="/admin/occupation/lot/<%= l.id %>/proprietaire/retirer" class="formulaire-ligne" data-confirm="Retirer « <%= l.proprio_prenom %> <%= l.proprio_nom %> » du lot <%= l.numero %> ?" data-confirm-titre="Retirer le propriétaire">
+          <button class="bouton-secondaire" type="submit">retirer le propriétaire</button>
+        </form>
+      <% } else { %><em>aucun compte</em><% } %><br>
+      Unités :
+      <% if (acceptees.length === 0) { %><em>aucune</em><% } %>
+      <% for (const lu of acceptees) { %>
+        <%= lu.unite_label %>
+        <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/<%= lu.id %>/retirer" class="formulaire-ligne" data-confirm="Retirer « <%= lu.unite_label %> » du lot <%= l.numero %> ?" data-confirm-titre="Retirer l'unité">
+          <button class="bouton-secondaire" type="submit">retirer l'unité</button>
+        </form>
+      <% } %>
+      <% for (const lu of enAttente) { %>
+        <div class="formulaire-ligne">⏳ demande d'ajout de <strong><%= lu.unite_label %></strong> (par <%= lu.demandeur_prenom %> <%= lu.demandeur_nom %>)
+          <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/<%= lu.id %>/valider" class="formulaire-ligne" data-confirm="Accepter l'ajout de « <%= lu.unite_label %> » au lot <%= l.numero %> ?" data-confirm-titre="Accepter l'ajout">
+            <button class="bouton-secondaire" type="submit" name="action" value="accepter">accepter</button>
+          </form>
+          <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/<%= lu.id %>/valider" class="formulaire-ligne" data-confirm="Refuser l'ajout de « <%= lu.unite_label %> » au lot <%= l.numero %> ?" data-confirm-titre="Refuser l'ajout">
+            <button class="bouton-secondaire" type="submit" name="action" value="refuser">refuser</button>
+          </form>
+        </div>
+      <% } %>
+      <% if (isAdmin) { %>
+        <details>
+          <summary>Modifier le lot (admin)</summary>
+          <form method="post" action="/admin/occupation/lot/<%= l.id %>/modifier" class="formulaire formulaire-ligne" data-confirm="Enregistrer les modifications du lot <%= l.numero %> ?" data-confirm-titre="Modifier le lot">
+            <label>Désignation <input type="text" name="designation" value="<%= l.designation %>"></label>
+            <label>Type de lot <input type="text" name="type_lot" value="<%= l.type_lot %>"></label>
+            <label>Tantièmes <input type="number" name="tantiemes" min="0" step="1" required value="<%= l.tantiemes %>"></label>
+            <button class="bouton-secondaire" type="submit">Enregistrer</button>
+          </form>
+        </details>
+        <form method="post" action="/admin/occupation/lot/<%= l.id %>/supprimer" class="formulaire-ligne" data-confirm="Supprimer définitivement le lot <%= l.numero %> ? Possible uniquement s'il est vide (sans propriétaire, sans unité)." data-confirm-titre="Supprimer le lot">
+          <button class="bouton-secondaire" type="submit">supprimer le lot</button>
+        </form>
+      <% } %>
+      <details>
+        <summary>Racheter ce lot (CS/admin)</summary>
+        <form method="post" action="/admin/occupation/lot/<%= l.id %>/rachat" class="formulaire formulaire-ligne" data-confirm="Confirmer le rachat du lot <%= l.numero %> : créer le compte du nouvel acheteur et céder le lot ? L'ancien propriétaire perd ce lot (et est désactivé s'il n'a plus aucun rattachement)." data-confirm-titre="Rachat du lot">
+          <label>Nom de l'acheteur <input type="text" name="nom" required></label>
+          <label>Prénom de l'acheteur <input type="text" name="prenom" required></label>
+          <label>Téléphone (facultatif) <input type="tel" name="telephone"></label>
+          <label>Email (facultatif — mail de réinitialisation envoyé si renseigné) <input type="email" name="email"></label>
+          <button class="bouton-secondaire" type="submit">Racheter le lot</button>
+        </form>
+      </details>
+    </li>
+  <% } %>
+</ul>
+<p class="aide" id="recherche-aucun-lots" hidden>Aucun lot ne correspond à cette recherche.</p>
+<% if (events.length) { %>
+<section class="bloc">
+  <h2>Fil de suivi</h2>
+  <ul class="liste-simple">
+    <% for (const e of events) { %>
+      <li><small><%= e.created_at %></small> — lot <%= e.lot_numero || 'supprimé' %> — <%= e.contenu %> <em>(<%= e.auteur_prenom %> <%= e.auteur_nom %>)</em></li>
+    <% } %>
+  </ul>
+</section>
+<% } %>
+<% } %>
+<%- include('partials/footer') %>

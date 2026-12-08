@@ -334,3 +334,10 @@ fieldset { border: 1px solid var(--bordure-input); border-radius: 2px; }
   .aide-nav { flex-direction: row; flex-wrap: wrap; }
   .aide-contenu { width: 100%; padding: 14px 16px; }
 }
+
+/* Page Occupation : onglets segmentés + chips de liaison entre entités */
+.onglets { display: flex; gap: 6px; margin: 10px 0 16px; }
+.onglet { flex: 1; text-align: center; padding: 10px 8px; border: 1px solid var(--bordure); border-radius: 2px; background: var(--carte); color: var(--encre); text-decoration: none; font-weight: 600; }
+.onglet.actif { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+.chip { display: inline-block; padding: 2px 9px; margin: 2px 4px 2px 0; border: 1px solid var(--bleu); border-radius: 999px; background: var(--bande); color: var(--bleu); text-decoration: none; font-size: 0.85rem; }
+.chip:hover { background: var(--bleu); color: #fff; }
