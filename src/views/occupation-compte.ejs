@@ -9,13 +9,13 @@
 <h2>Unités rattachées</h2>
 <% if (unites.length === 0) { %><p class="aide">Aucune unité.</p><% } else { %>
 <ul class="liste-simple">
-  <% for (const un of unites) { %><li><%= un.unite_label %> — <span class="auteur"><%= un.qualite %></span></li><% } %>
+  <% for (const un of unites) { %><li><a class="chip" href="/admin/occupation?vue=unites#unite-<%= un.unit_id %>"><%= un.unite_label %></a> — <span class="auteur"><%= un.qualite %></span></li><% } %>
 </ul>
 <% } %>
 <h2>Lots</h2>
 <% if (lots.length === 0) { %><p class="aide">Aucun lot.</p><% } else { %>
 <ul class="liste-simple">
-  <% for (const l of lots) { %><li><a class="chip" href="/admin/occupation?vue=lots">Lot <%= l.numero %></a> — <%= l.designation %> (<%= l.type_lot %>) — <%= l.tantiemes %> tantièmes</li><% } %>
+  <% for (const l of lots) { %><li><a class="chip" href="/admin/occupation?vue=lots#lot-<%= l.id %>">Lot <%= l.numero %></a> — <%= l.designation %> (<%= l.type_lot %>) — <%= l.tantiemes %> tantièmes</li><% } %>
 </ul>
 <% } %>
 <h2>Rattachements</h2>

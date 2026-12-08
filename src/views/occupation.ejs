@@ -51,9 +51,9 @@
   <% for (const un of unites) { %>
     <% const occ = parUnite.get(un.id) || []; %>
     <% const lot = lotParUnite.get(un.id); %>
-    <li data-recherche="<%= (un.label + ' ' + un.type + ' ' + (lot ? 'lot ' + lot.lot_numero : '') + ' ' + occ.map(o => o.nom + ' ' + o.prenom).join(' ')).toLowerCase() %>">
+    <li id="unite-<%= un.id %>" data-recherche="<%= (un.label + ' ' + un.type + ' ' + (lot ? 'lot ' + lot.lot_numero : '') + ' ' + occ.map(o => o.nom + ' ' + o.prenom).join(' ')).toLowerCase() %>">
       <strong><%= un.label %></strong>
-      <% if (lot) { %> — <a class="chip" href="/admin/occupation?vue=lots">lot <%= lot.lot_numero %></a><% } %><br>
+      <% if (lot) { %> — <a class="chip" href="/admin/occupation?vue=lots#lot-<%= lot.lot_id %>">lot <%= lot.lot_numero %></a><% } %><br>
       Occupants :
       <% if (occ.length === 0) { %><em>aucun</em><% } %>
       <% for (const o of occ) { %>
@@ -88,7 +88,7 @@
     <% const lus = parLot.get(l.id) || []; %>
     <% const acceptees = lus.filter(x => x.statut === 'accepte'); %>
     <% const enAttente = lus.filter(x => x.statut === 'en_attente'); %>
-    <li data-recherche="<%= ('lot ' + l.numero + ' ' + l.designation + ' ' + l.type_lot + ' ' + (l.proprio_prenom || '') + ' ' + (l.proprio_nom || '') + ' ' + acceptees.map(x => x.unite_label).join(' ') + ' ' + enAttente.map(x => x.unite_label).join(' ') + ' tantiemes ' + l.tantiemes).toLowerCase() %>">
+    <li id="lot-<%= l.id %>" data-recherche="<%= ('lot ' + l.numero + ' ' + l.designation + ' ' + l.type_lot + ' ' + (l.proprio_prenom || '') + ' ' + (l.proprio_nom || '') + ' ' + acceptees.map(x => x.unite_label).join(' ') + ' ' + enAttente.map(x => x.unite_label).join(' ') + ' tantiemes ' + l.tantiemes).toLowerCase() %>">
       <strong>Lot <%= l.numero %></strong> — <%= l.designation %> (<%= l.type_lot %>) — <strong>tantièmes : <%= l.tantiemes %></strong><br>
       Propriétaire :
       <% if (l.proprio_id) { %>
@@ -101,7 +101,7 @@
       Unités :
       <% if (acceptees.length === 0) { %><em>aucune</em><% } %>
       <% for (const lu of acceptees) { %>
-        <%= lu.unite_label %>
+        <a class="chip" href="/admin/occupation?vue=unites#unite-<%= lu.unit_id %>"><%= lu.unite_label %></a>
         <form method="post" action="/admin/occupation/lot/<%= l.id %>/unites/<%= lu.id %>/retirer" class="formulaire-ligne" data-confirm="Retirer « <%= lu.unite_label %> » du lot <%= l.numero %> ?" data-confirm-titre="Retirer l'unité">
           <button class="bouton-secondaire" type="submit">retirer l'unité</button>
         </form>
