@@ -171,6 +171,28 @@ test('/admin/usage : admin seul, sections presentes, filtre par page', async () 
   assert.ok(htmlFiltre.includes('value="/tickets" selected'), 'filtre par page selectionne');
 });
 
+test('les assets statiques ne sont jamais traces comme des pages (et purges si presents)', async () => {
+  const c = await client();
+  await login(c, 'r1@test.local', 'motdepasse1');
+  for (const asset of ['/style.css', '/app.js', '/icon-192.png', '/sw.js', '/manifest.webmanifest']) {
+    const res = await c.req('GET', asset, undefined, undefined, { accept: 'text/html' });
+    assert.strictEqual(res.status, 200, asset + ' servi');
+    assert.strictEqual(nbPageViews(ids.r1, asset), 0, asset + ' non trace');
+  }
+  // une vraie page reste tracee
+  await c.req('GET', '/documents', undefined, undefined, { accept: 'text/html' });
+  assert.strictEqual(nbPageViews(ids.r1, '/documents'), 1);
+
+  // purge idempotente au demarrage : lignes d'assets eventuellement deja la
+  const db = require('../src/db').getDb();
+  const avant = nbPageViews(ids.r1, '/tickets');
+  db.prepare("INSERT INTO page_views (user_id, chemin) VALUES (?, '/app.js')").run(ids.r1);
+  db.prepare("INSERT INTO page_views (user_id, chemin) VALUES (?, '/tickets')").run(ids.r1);
+  require('../src/db/migrate').migrate();
+  assert.strictEqual(nbPageViews(ids.r1, '/app.js'), 0);
+  assert.strictEqual(nbPageViews(ids.r1, '/tickets'), avant + 1); // ligne de page conservee
+});
+
 test('suppression de compte : connexions/pages vues supprimees, journal anonymise', async () => {
   const c = await client();
   await login(c, 'r2@test.local', 'motdepasse1');

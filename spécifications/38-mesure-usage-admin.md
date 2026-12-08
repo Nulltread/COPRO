@@ -10,8 +10,8 @@ Trois sections :
 
 ## Suivi des consultations de pages (`page_views`)
 
-- Middleware serveur : une ligne par requête **GET HTML** d'un utilisateur **connecté** (`req.accepts('html')`, requête non XHR). Sont **exclus** : la racine `/` (simple redirection), les téléchargements de fichiers (`/fichiers/...`, `/documents/<id>/fichier`) et l'export RGPD (`/profil/export`). Enregistré : utilisateur, chemin (`req.path`), date.
-- Les fichiers statiques (`/style.css`, etc.) ne sont pas tracés (servis avant le middleware).
+- Middleware serveur, placé **après `express.static`** : une ligne par requête **GET HTML** d'un utilisateur **connecté** (`req.accepts('html')`, requête non XHR) qui n'a pas été servie comme fichier statique. Sont **exclus** : la racine `/` (simple redirection), les **assets transverses et tout chemin dont le dernier segment a une extension de fichier** (`/style.css`, `/app.js`, `/icon-192.png`, `/sw.js`…), les téléchargements de fichiers (`/fichiers/...`, `/documents/<id>/fichier`) et l'export RGPD (`/profil/export`). Enregistré : utilisateur, chemin (`req.path`), date.
+- **Purge idempotente au démarrage** (`migrate.js`) : les éventuelles consultations d'assets déjà enregistrées avant ce filtrage sont supprimées de `page_views`.
 
 ## Journal d'activité (`audit_log`)
 

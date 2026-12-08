@@ -26,15 +26,6 @@ function createApp() {
     next();
   });
 
-  // Mesure de l'usage (spec 38) : une ligne par consultation de page HTML
-  // d'un utilisateur connecte (les statiques sont servis avant, donc exclus).
-  app.use((req, res, next) => {
-    if (req.method === 'GET' && req.user && !req.xhr && req.accepts('html') && cheminTrace(req.path)) {
-      enregistrerPageVue(req.user.id, req.path);
-    }
-    next();
-  });
-
   // Statics : toujours revalider aupres du serveur (le service worker gere le
   // secours hors-ligne) — evite de servir un vieux app.js/style.css/sw.js.
   app.use(express.static(path.join(__dirname, 'public'), {
@@ -43,6 +34,18 @@ function createApp() {
   // Pages HTML : no-cache aussi (les changements de rendu sont cote serveur).
   app.use((req, res, next) => {
     if (req.method === 'GET') res.setHeader('Cache-Control', 'no-cache');
+    next();
+  });
+
+  // Mesure de l'usage (spec 38) : une ligne par consultation de page HTML
+  // d'un utilisateur connecte. Place APRES express.static : les assets
+  // transverses (css/js/images/manifest) servis par static ne sont jamais
+  // traces ; cheminTrace exclut en plus tout chemin avec une extension de
+  // fichier, la racine, les telechargements et l'export RGPD.
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && req.user && !req.xhr && req.accepts('html') && cheminTrace(req.path)) {
+      enregistrerPageVue(req.user.id, req.path);
+    }
     next();
   });
 

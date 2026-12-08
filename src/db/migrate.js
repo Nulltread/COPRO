@@ -74,7 +74,22 @@ function migrate() {
     db.pragma('user_version = 7');
     console.log('Migration v7 : mesure de l\'usage (connexions, page_views, audit_log).');
   }
+  // Purge idempotente (spec 38) : les assets statiques (dernier segment avec
+  // une extension de fichier : .css, .js, .png...) n'ont pas de sens dans les
+  // stats de pages — supprime les eventuelles lignes deja enregistrees avant
+  // le deplacement du middleware apres express.static.
+  purgerAssetsPageViews(db);
   return sansCat;
+}
+
+function purgerAssetsPageViews(db) {
+  const lignes = db.prepare("SELECT id, chemin FROM page_views WHERE chemin LIKE '%.%'").all();
+  const del = db.prepare('DELETE FROM page_views WHERE id = ?');
+  let n = 0;
+  for (const l of lignes) {
+    if (/\.[a-z0-9]+$/i.test(l.chemin.split('/').pop())) { del.run(l.id); n++; }
+  }
+  if (n) console.log(`Mesure de l'usage : ${n} consultation(s) d'assets statiques purgées de page_views.`);
 }
 
 function migrationV7(db) {

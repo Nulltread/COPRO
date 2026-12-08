@@ -35,10 +35,14 @@ function enregistrerPageVue(userId, chemin) {
   getDb().prepare('INSERT INTO page_views (user_id, chemin) VALUES (?, ?)').run(userId, chemin);
 }
 
-// Chemins non tracés comme "pages" : racine (redirection), téléchargements de
-// fichiers et export RGPD (ce sont des fichiers, pas des pages HTML).
+// Chemins non tracés comme "pages" : racine (redirection), assets statiques
+// et tout chemin dont le dernier segment a une extension de fichier
+// (style.css, app.js, icon-192.png...), téléchargements de fichiers et
+// export RGPD (ce sont des fichiers, pas des pages HTML).
 function cheminTrace(chemin) {
   if (chemin === '/') return false;
+  const dernier = String(chemin).split('/').pop();
+  if (/\.[a-z0-9]+$/i.test(dernier)) return false;
   if (chemin.startsWith('/fichiers/')) return false;
   if (/^\/documents\/\d+\/fichier$/.test(chemin)) return false;
   if (chemin === '/profil/export') return false;
